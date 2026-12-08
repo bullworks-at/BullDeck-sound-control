@@ -18,6 +18,8 @@ public static class SoundControlPlugin
         public required SoundAction Action;
         public required string Uuid;
         public JsonObject Settings = new();
+        /// <summary>Anzeigetext der Taste (titleParametersDidChange).</summary>
+        public string Title = "";
         public string? Image;
         public CancellationTokenSource? Repeat;
     }
@@ -101,6 +103,10 @@ public static class SoundControlPlugin
                 lock (Lock) if (Contexts.TryGetValue(ctx!, out var c)) c.Settings = (JsonObject?)settings?.DeepClone() ?? new JsonObject();
                 UpdateKey(ctx!);
                 break;
+            case "titleParametersDidChange":
+                lock (Lock) if (Contexts.TryGetValue(ctx!, out var tc)) tc.Title = (string?)m["payload"]?["title"] ?? "";
+                UpdateKey(ctx!);
+                break;
             case "keyDown":
                 KeyDown(ctx!);
                 break;
@@ -120,7 +126,7 @@ public static class SoundControlPlugin
         lock (Lock)
         {
             if (!Contexts.TryGetValue(ctx, out var c)) { a = default; s = ActionSettings.Parse(null); return false; }
-            a = c.Action; s = ActionSettings.Parse(c.Settings);
+            a = c.Action; s = ActionSettings.Parse(c.Settings) with { Title = c.Title };
             return true;
         }
     }

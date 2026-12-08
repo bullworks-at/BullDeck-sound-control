@@ -24,7 +24,10 @@
 <body>
 
 <!-- Lautstärke / Lautstärke einer App -->
-<div class="f" data-for="appvolume">
+<div class="f" data-for="appselect">
+  <div class="help" style="margin-top: 0">Drücken wählt diese App: die Taste wird grün, und die Tasten für Lauter, Leiser, Stumm und Mikrofon wirken nur noch auf diese App. Eine andere App-Taste wählt um, nochmal drücken wählt ab – dann gilt wieder die Gesamtlautstärke.</div>
+</div>
+<div class="f" data-for="appvolume appselect">
   <label class="l" for="app">Anwendung</label>
   <div class="row">
     <select id="app"></select>
@@ -87,6 +90,20 @@
     <button class="btn fixed" type="button" data-refresh title="Liste neu laden">Neu laden</button>
   </div>
 </div>
+<div class="f" data-for="output">
+  <label class="l" for="outIcon">Symbol</label>
+  <select id="outIcon">
+    <option value="">Automatisch (nach Gerätename)</option>
+    <option value="headphones">Kopfhörer</option>
+    <option value="headset">Headset</option>
+    <option value="speakers">Lautsprecherboxen</option>
+    <option value="bluetooth">Bluetooth</option>
+    <option value="stereo">Stereoanlage</option>
+    <option value="echo">Amazon Echo</option>
+    <option value="nest">Google Nest</option>
+  </select>
+  <div class="help">Auf der Taste steht das Gerät – oder der Anzeigetext, wenn einer eingetragen ist.</div>
+</div>
 <div class="f" data-for="output" data-mode="cycle">
   <label class="l">Wechseln zwischen</label>
   <div class="checks" id="outChecks"></div>
@@ -133,6 +150,7 @@ function fill() {
   $("value").value = settings.value ?? 50;
   $("valueText").textContent = $("value").value + " %";
   $("label").value = settings.label || "";
+  $("outIcon").value = settings.icon || "";
 
   // Apps
   const app = settings.app || "", apps = lists.apps || [];
@@ -185,6 +203,7 @@ $("app").onchange = e => {
 $("appOther").onchange = e => { settings.app = e.target.value.trim().toLowerCase().replace(/\.exe$/, ""); save(); toPlugin({ cmd: "lists" }); };
 $("micDevice").onchange = e => { settings.device = e.target.value; save(); };
 $("outDevice").onchange = e => { settings.device = e.target.value; save(); };
+$("outIcon").onchange = e => { settings.icon = e.target.value; save(); };
 for (const b of document.querySelectorAll("[data-refresh]")) b.onclick = () => toPlugin({ cmd: "lists" });
 
 // Wird von Stream Deck / OpenDeck / BullDeck aufgerufen

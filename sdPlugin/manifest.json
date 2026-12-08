@@ -19,11 +19,14 @@
     { "UUID": "com.github.bullworks-at.soundcontrol.appvolume", "Name": "Lautstärke einer App", "Icon": "imgs/appvolume",
       "Tooltip": "Lautstärke einer einzelnen Anwendung, z. B. Spotify", "Controllers": [ "Keypad" ],
       "States": [ { "Image": "imgs/key-appvolume" } ] },
+    { "UUID": "com.github.bullworks-at.soundcontrol.appselect", "Name": "App auswählen", "Icon": "imgs/appselect",
+      "Tooltip": "App wählen: Lautstärke- und Mikrofon-Tasten wirken dann nur auf diese App", "Controllers": [ "Keypad" ],
+      "States": [ { "Image": "imgs/key-appselect", "ShowTitle": false } ] },
     { "UUID": "com.github.bullworks-at.soundcontrol.mic", "Name": "Mikrofon", "Icon": "imgs/mic",
       "Tooltip": "Mikrofon stumm schalten – für alle Programme", "Controllers": [ "Keypad" ],
       "States": [ { "Image": "imgs/key-mic" } ] },
     { "UUID": "com.github.bullworks-at.soundcontrol.output", "Name": "Ausgabegerät", "Icon": "imgs/output",
       "Tooltip": "Zwischen Lautsprecher und Headset wechseln", "Controllers": [ "Keypad" ],
-      "States": [ { "Image": "imgs/key-output" } ] }
+      "States": [ { "Image": "imgs/key-output", "ShowTitle": false } ] }
   ]
 }

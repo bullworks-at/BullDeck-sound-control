@@ -6,20 +6,36 @@ Ein Plugin im **Stream-Deck-Plugin-Format** für [BullDeck](https://github.com/b
 
 | Aktion | Was sie macht | Was die Taste zeigt |
 |---|---|---|
-| **Lautstärke** | Gesamtlautstärke lauter, leiser, stumm an/aus oder auf einen festen Wert | Pegel in % mit Balken, „Stumm“ in Rot |
+| **Lautstärke** | Gesamtlautstärke lauter, leiser, stumm an/aus oder auf einen festen Wert | Pegel in % mit Balken bzw. „Stumm“ mit durchgestrichenem Lautsprecher |
 | **Lautstärke einer App** | dasselbe für ein einzelnes Programm, z. B. Spotify, Teams oder einen Browser | Name der App und ihren Pegel; „aus“, wenn sie gerade nicht läuft |
-| **Mikrofon** | stumm an/aus, stumm schalten, einschalten oder *sprechen, solange gedrückt* | „An“ oder „Stumm“ in Rot |
-| **Ausgabegerät** | zum nächsten Gerät wechseln (z. B. Lautsprecher ↔ Headset) oder ein bestimmtes Gerät einstellen | das aktive Gerät |
+| **Mikrofon** | stumm an/aus, stumm schalten, einschalten oder *sprechen, solange gedrückt* | „An“ auf rotem Hintergrund oder „Stumm“ |
+| **Ausgabegerät** | zum nächsten Gerät wechseln (z. B. Lautsprecher ↔ Headset) oder ein bestimmtes Gerät einstellen | Symbol (wählbar) und das Gerät bzw. der Anzeigetext |
+| **App auswählen** | wählt eine App, auf die dann die Lautstärke- und Mikrofon-Tasten wirken (siehe unten) | Name und Pegel der App; grün, wenn sie gewählt ist |
 
 Hält man eine Taste für Lauter oder Leiser gedrückt, wird der Schritt wiederholt. Die Schrittweite ist einstellbar, Standard ist 5 %. Die Werte werden an den Schritten ausgerichtet: aus 47 % wird mit +5 % → 50 %.
 
 Da es das übliche Stream-Deck-Plugin-Protokoll verwendet, sollte es auch in OpenDeck und der Stream-Deck-App laufen. Getestet ist es bisher nur mit BullDeck.
 
+## App auswählen
+
+Für jede App, die du regeln willst, legst du eine Taste **App auswählen** an, z. B. für Spotify, Teams und Discord.
+
+- **Drücken** wählt die App: Die Taste wird grün, alle anderen App-Tasten sind abgewählt.
+- **Eine andere App-Taste drücken** wählt um.
+- **Die grüne Taste nochmal drücken** wählt ab.
+
+Solange eine App gewählt ist, gilt:
+
+- **Lautstärke-Tasten** (Lauter, Leiser, Stumm, fester Wert) regeln nur diese App, nicht die Gesamtlautstärke. Die Taste zeigt dann den Namen und Pegel der App.
+- **Mikrofon-Tasten** schalten nur das Mikrofon dieser App stumm. Teams hört dich dann z. B. nicht mehr, andere Programme schon. Das geht nur, solange die App gerade aufnimmt, etwa in einem Anruf. Sonst zeigt die Taste „kein Mikro“.
+
+Ist keine App gewählt, wirken die Tasten wie gewohnt auf die Gesamtlautstärke bzw. das ganze Mikrofon. Die Auswahl gilt bis zum nächsten Start von BullDeck.
+
 ## Einstellungen
 
 - **Lautstärke einer App:** Die Liste zeigt die Programme, die gerade Ton ausgeben. Ein anderes Programm lässt sich über seinen Prozessnamen eintragen, z. B. `spotify` (ohne `.exe`). Hat ein Programm mehrere Audiositzungen, wie Browser, werden alle zusammen gesteuert.
 - **Mikrofon „Standard“:** schaltet das Standard- und das Kommunikationsmikrofon von Windows. Damit sind auch Teams, Zoom & Co. stumm, selbst wenn sie ein anderes Gerät verwenden. Alternativ ein bestimmtes Mikrofon wählen.
-- **Ausgabegerät wechseln:** Angehakte Geräte werden der Reihe nach durchgeschaltet; ist nichts angehakt, alle. Nicht angeschlossene Geräte werden übersprungen. Das gewählte Gerät wird für alle Zwecke eingestellt (Wiedergabe, Multimedia, Kommunikation).
+- **Ausgabegerät wechseln:** Angehakte Geräte werden der Reihe nach durchgeschaltet; ist nichts angehakt, alle. Nicht angeschlossene Geräte werden übersprungen. Das gewählte Gerät wird für alle Zwecke eingestellt (Wiedergabe, Multimedia, Kommunikation). Auf der Taste steht das hinterlegte bzw. aktive Gerät, mit Anzeigetext dieser. Symbol wählbar: Kopfhörer, Headset, Lautsprecherboxen, Bluetooth, Stereoanlage, Amazon Echo, Google Nest oder automatisch nach dem Gerätenamen.
 - **Beschriftung oben:** ersetzt den Text oben auf der Taste, z. B. „Musik“ statt „Spotify“.
 
 ## Technik

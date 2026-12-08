@@ -31,9 +31,21 @@ public class KeyImageTests
     }
 
     [Fact]
-    public void Muted_is_red()
+    public void Muted_volume_is_not_red()
     {
-        var svg = KeyImages.Svg(new KeyView(SoundAction.Mic, "mic-off", "Mikrofon", "Stumm", null, true, true));
-        Assert.Contains("#E5484D", svg);
+        var svg = KeyImages.Svg(new KeyView(SoundAction.Volume, "speaker-off", "Lautstärke", "Stumm", 0.3f, true, true));
+        Assert.DoesNotContain("#E5484D", svg);
+        Assert.Contains("fill='#FFFFFF'", svg);
+    }
+
+    [Fact]
+    public void Mic_on_has_red_background_and_muted_mic_is_plain()
+    {
+        var on = KeyImages.Svg(new KeyView(SoundAction.Mic, "mic", "Mikrofon", "An", null, false, true));
+        Assert.Contains("<rect width='144' height='144' fill='#C62828'", on);
+        var off = KeyImages.Svg(new KeyView(SoundAction.Mic, "mic-off", "Mikrofon", "Stumm", null, true, true));
+        Assert.DoesNotContain("#C62828", off);
+        Assert.DoesNotContain("#E5484D", off);
+        Assert.Contains("fill='#FFFFFF'", off);
     }
 }

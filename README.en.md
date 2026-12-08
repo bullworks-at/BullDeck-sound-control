@@ -6,20 +6,36 @@ A plugin in the **Stream Deck plugin format** for [BullDeck](https://github.com/
 
 | Action | What it does | What the key shows |
 |---|---|---|
-| **Volume** | master volume up, down, mute on/off, or a fixed value | level in % with a bar; "Stumm" (muted) in red |
+| **Volume** | master volume up, down, mute on/off, or a fixed value | level in % with a bar, or "Stumm" (muted) with a crossed-out speaker |
 | **App volume** | the same for a single program, e.g. Spotify, Teams or a browser | the app's name and level; "aus" (off) while it isn't running |
-| **Microphone** | mute on/off, mute, unmute, or *push to talk* | "An" (on) or "Stumm" (muted) in red |
-| **Output device** | switch to the next device (e.g. speakers ↔ headset) or select a specific one | the active device |
+| **Microphone** | mute on/off, mute, unmute, or *push to talk* | "An" (on) on a red background, or "Stumm" (muted) |
+| **Output device** | switch to the next device (e.g. speakers ↔ headset) or select a specific one | an icon (selectable) and the device or the key title |
+| **Select app** | selects an app that the volume and microphone keys then control (see below) | the app's name and level; green while selected |
 
 Holding a volume up/down key repeats the step. The step size is adjustable (default 5 %), and values snap to the step: 47 % +5 % → 50 %.
 
 It uses the standard Stream Deck plugin protocol, so it should also work in OpenDeck and the Stream Deck app. So far it has only been tested with BullDeck.
 
+## Select app
+
+Create a **Select app** key for each app you want to control, e.g. Spotify, Teams and Discord.
+
+- **Pressing a key** selects its app: the key turns green and all other app keys are deselected.
+- **Pressing another app key** switches the selection.
+- **Pressing the green key again** deselects it.
+
+While an app is selected:
+
+- **Volume keys** (up, down, mute, fixed value) control only that app instead of the master volume. The keys then show the app's name and level.
+- **Microphone keys** mute only that app's microphone input, e.g. Teams no longer hears you but other programs still do. This works only while the app is recording, for example during a call; otherwise the key shows "kein Mikro" (no microphone).
+
+With no app selected, the keys control the master volume and the whole microphone as usual. The selection lasts until BullDeck restarts.
+
 ## Settings
 
 - **App volume:** the list shows programs currently playing audio. You can also enter another program's process name, e.g. `spotify` (without `.exe`). If a program has several audio sessions, as browsers do, all of them are controlled together.
 - **Microphone "Standard":** mutes both the Windows default and default communications microphones, so Teams, Zoom & co. are muted even if they use a different device. You can also pick a specific microphone.
-- **Switch output device:** checked devices are cycled in order; if none are checked, all devices are used. Disconnected devices are skipped. The selected device is set for all purposes (console, multimedia, communications).
+- **Switch output device:** checked devices are cycled in order; if none are checked, all devices are used. Disconnected devices are skipped. The selected device is set for all purposes (console, multimedia, communications). The key shows the configured or active device, or the key title if one is set. Icon options: headphones, headset, speakers, Bluetooth, stereo, Amazon Echo, Google Nest, or automatic based on the device name.
 - **Top caption:** replaces the text at the top of the key, e.g. "Musik" instead of "Spotify".
 
 ## Technical notes

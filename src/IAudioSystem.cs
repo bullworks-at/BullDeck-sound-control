@@ -25,11 +25,14 @@ public interface IAudioSystem
     bool GetMute(Flow flow, string? deviceId = null);
     void SetMute(bool mute, Flow flow, string? deviceId = null);
 
-    /// <summary>Anwendungen mit Audiositzung auf allen aktiven Ausgabegeräten.</summary>
-    IReadOnlyList<AudioApp> Apps();
+    /// <summary>
+    /// Anwendungen mit Audiositzung auf allen aktiven Geräten: Ausgabe = Ton, Eingabe = Mikrofon
+    /// (z. B. Teams während eines Anrufs).
+    /// </summary>
+    IReadOnlyList<AudioApp> Apps(Flow flow = Flow.Output);
     /// <summary>Lautstärke einer Anwendung setzen; false, wenn sie gerade keine Audiositzung hat.</summary>
-    bool SetAppVolume(string app, float value);
-    bool SetAppMute(string app, bool mute);
+    bool SetAppVolume(string app, float value, Flow flow = Flow.Output);
+    bool SetAppMute(string app, bool mute, Flow flow = Flow.Output);
 
     /// <summary>Standardgerät für alle Zwecke (Konsole, Multimedia, Kommunikation) setzen.</summary>
     void SetDefault(string deviceId);

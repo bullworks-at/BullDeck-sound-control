@@ -111,10 +111,10 @@ public sealed class CoreAudio : IAudioSystem
 
     sealed record Session(string App, string Name, ISimpleAudioVolume Volume);
 
-    List<Session> Sessions()
+    List<Session> Sessions(Flow flow)
     {
         var result = new List<Session>();
-        _enum.EnumAudioEndpoints(EDataFlow.eRender, DEVICE_STATE_ACTIVE, out var col);
+        _enum.EnumAudioEndpoints(Df(flow), DEVICE_STATE_ACTIVE, out var col);
         col.GetCount(out var n);
         for (uint i = 0; i < n; i++)
         {
@@ -165,8 +165,8 @@ public sealed class CoreAudio : IAudioSystem
         return r;
     }
 
-    public IReadOnlyList<AudioApp> Apps() =>
-        Sessions().GroupBy(s => s.App).Select(g =>
+    public IReadOnlyList<AudioApp> Apps(Flow flow = Flow.Output) =>
+        Sessions(flow).GroupBy(s => s.App).Select(g =>
         {
             var first = g.First();
             first.Volume.GetMasterVolume(out var v);
@@ -174,10 +174,10 @@ public sealed class CoreAudio : IAudioSystem
             return new AudioApp(g.Key, first.Name, v, m);
         }).OrderBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
 
-    public bool SetAppVolume(string app, float value)
+    public bool SetAppVolume(string app, float value, Flow flow = Flow.Output)
     {
         bool any = false;
-        foreach (var s in Sessions().Where(s => s.App == SoundController.NormalizeApp(app)))
+        foreach (var s in Sessions(flow).Where(s => s.App == SoundController.NormalizeApp(app)))
         {
             s.Volume.SetMasterVolume(Math.Clamp(value, 0, 1), ref _ctx);
             any = true;
@@ -185,10 +185,10 @@ public sealed class CoreAudio : IAudioSystem
         return any;
     }
 
-    public bool SetAppMute(string app, bool mute)
+    public bool SetAppMute(string app, bool mute, Flow flow = Flow.Output)
     {
         bool any = false;
-        foreach (var s in Sessions().Where(s => s.App == SoundController.NormalizeApp(app)))
+        foreach (var s in Sessions(flow).Where(s => s.App == SoundController.NormalizeApp(app)))
         {
             s.Volume.SetMute(mute, ref _ctx);
             any = true;
