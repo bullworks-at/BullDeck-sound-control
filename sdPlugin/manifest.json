@@ -1,0 +1,29 @@
+{
+  "Name": "Sound Control",
+  "Version": "1.0.0.0",
+  "Author": "bullworks-at",
+  "URL": "https://github.com/bullworks-at/BullDeck-sound-control",
+  "Description": "Lautstärke, Lautstärke pro App, Mikrofon stumm und Ausgabegerät wechseln – mit Anzeige des aktuellen Zustands auf der Taste.",
+  "Icon": "imgs/plugin",
+  "Category": "Sound Control",
+  "CategoryIcon": "imgs/plugin",
+  "CodePath": "SoundControl.exe",
+  "PropertyInspectorPath": "pi.html",
+  "SDKVersion": 2,
+  "Software": { "MinimumVersion": "6.4" },
+  "OS": [ { "Platform": "windows", "MinimumVersion": "10" } ],
+  "Actions": [
+    { "UUID": "com.github.bullworks-at.soundcontrol.volume", "Name": "Lautstärke", "Icon": "imgs/volume",
+      "Tooltip": "Gesamtlautstärke lauter, leiser, stumm oder auf einen Wert", "Controllers": [ "Keypad" ],
+      "States": [ { "Image": "imgs/key-volume" } ] },
+    { "UUID": "com.github.bullworks-at.soundcontrol.appvolume", "Name": "Lautstärke einer App", "Icon": "imgs/appvolume",
+      "Tooltip": "Lautstärke einer einzelnen Anwendung, z. B. Spotify", "Controllers": [ "Keypad" ],
+      "States": [ { "Image": "imgs/key-appvolume" } ] },
+    { "UUID": "com.github.bullworks-at.soundcontrol.mic", "Name": "Mikrofon", "Icon": "imgs/mic",
+      "Tooltip": "Mikrofon stumm schalten – für alle Programme", "Controllers": [ "Keypad" ],
+      "States": [ { "Image": "imgs/key-mic" } ] },
+    { "UUID": "com.github.bullworks-at.soundcontrol.output", "Name": "Ausgabegerät", "Icon": "imgs/output",
+      "Tooltip": "Zwischen Lautsprecher und Headset wechseln", "Controllers": [ "Keypad" ],
+      "States": [ { "Image": "imgs/key-output" } ] }
+  ]
+}

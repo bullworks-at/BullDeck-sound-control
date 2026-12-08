@@ -1,0 +1,69 @@
+# Sound Control für BullDeck
+
+*[English version](README.en.md)*
+
+Ein Plugin im **Stream-Deck-Plugin-Format** für [BullDeck](https://github.com/bullworks-at/bulldeck). Es steuert den Ton von Windows. Die Tasten zeigen dabei immer den aktuellen Zustand, auch wenn du die Lautstärke über Windows, die Tastatur oder eine App änderst.
+
+| Aktion | Was sie macht | Was die Taste zeigt |
+|---|---|---|
+| **Lautstärke** | Gesamtlautstärke lauter, leiser, stumm an/aus oder auf einen festen Wert | Pegel in % mit Balken, „Stumm“ in Rot |
+| **Lautstärke einer App** | dasselbe für ein einzelnes Programm, z. B. Spotify, Teams oder einen Browser | Name der App und ihren Pegel; „aus“, wenn sie gerade nicht läuft |
+| **Mikrofon** | stumm an/aus, stumm schalten, einschalten oder *sprechen, solange gedrückt* | „An“ oder „Stumm“ in Rot |
+| **Ausgabegerät** | zum nächsten Gerät wechseln (z. B. Lautsprecher ↔ Headset) oder ein bestimmtes Gerät einstellen | das aktive Gerät |
+
+Hält man eine Taste für Lauter oder Leiser gedrückt, wird der Schritt wiederholt. Die Schrittweite ist einstellbar, Standard ist 5 %. Die Werte werden an den Schritten ausgerichtet: aus 47 % wird mit +5 % → 50 %.
+
+Da es das übliche Stream-Deck-Plugin-Protokoll verwendet, sollte es auch in OpenDeck und der Stream-Deck-App laufen. Getestet ist es bisher nur mit BullDeck.
+
+## Einstellungen
+
+- **Lautstärke einer App:** Die Liste zeigt die Programme, die gerade Ton ausgeben. Ein anderes Programm lässt sich über seinen Prozessnamen eintragen, z. B. `spotify` (ohne `.exe`). Hat ein Programm mehrere Audiositzungen, wie Browser, werden alle zusammen gesteuert.
+- **Mikrofon „Standard“:** schaltet das Standard- und das Kommunikationsmikrofon von Windows. Damit sind auch Teams, Zoom & Co. stumm, selbst wenn sie ein anderes Gerät verwenden. Alternativ ein bestimmtes Mikrofon wählen.
+- **Ausgabegerät wechseln:** Angehakte Geräte werden der Reihe nach durchgeschaltet; ist nichts angehakt, alle. Nicht angeschlossene Geräte werden übersprungen. Das gewählte Gerät wird für alle Zwecke eingestellt (Wiedergabe, Multimedia, Kommunikation).
+- **Beschriftung oben:** ersetzt den Text oben auf der Taste, z. B. „Musik“ statt „Spotify“.
+
+## Technik
+
+- Gesteuert wird über die Core-Audio-Schnittstellen von Windows, dieselben, die der Windows-Lautstärkemixer verwendet. Es braucht keine zusätzlichen Programme.
+- Das Standardgerät wird wie beim Plugin „Audio Switcher“ über die Windows-Schnittstelle `IPolicyConfig` gesetzt. Sie ist nicht offiziell dokumentiert, funktioniert aber seit Windows 7 unverändert.
+- Die Tasten werden zweimal pro Sekunde abgeglichen. Ein neues Bild wird nur gesendet, wenn sich etwas geändert hat.
+- Protokoll: `%LOCALAPPDATA%\bullworks-at\SoundControl\sound-control.log`
+- Diagnose: `SoundControl.exe list` zeigt alle Geräte mit Pegel und die Apps mit Ton.
+
+| Datei | Aufgabe |
+|---|---|
+| `IAudioSystem.cs` | Schnittstelle zu den Audiogeräten |
+| `CoreAudio.cs` | Umsetzung für Windows (Core Audio über COM) |
+| `SoundController.cs` | was beim Drücken passiert und was die Taste anzeigt |
+| `KeyImages.cs` | Tastenbilder als SVG |
+| `SoundControlPlugin.cs` | Verbindung zu BullDeck/Stream Deck, Gedrückt-halten, laufende Aktualisierung |
+
+## Installieren
+
+`SoundControl-<version>.streamDeckPlugin` unter [Releases](https://github.com/bullworks-at/BullDeck-sound-control/releases) herunterladen und ins BullDeck-Fenster ziehen. Bei installierter Stream-Deck-App genügt ein Doppelklick.
+
+Liegt dieses Repository neben BullDeck (`..\BullDeck-sound-control`), baut `build.bat` von BullDeck das Plugin gleich mit.
+
+Voraussetzungen: Windows 10/11, .NET 10 Runtime oder neuer.
+
+## Bauen und testen
+
+```
+dotnet publish SoundControl.csproj -c Release -o out/com.github.bullworks-at.soundcontrol.sdPlugin
+dotnet test tests/SoundControl.Tests/SoundControl.Tests.csproj
+```
+
+`pack.ps1` baut und verpackt das Plugin als `.streamDeckPlugin`, `test.bat` führt die Tests aus.
+
+Die Tests arbeiten mit nachgebautem Windows-Audio, brauchen also keine Soundkarte. Sie prüfen:
+- Lauter/Leiser mit Schritten
+- Stumm und festen Wert
+- Lautstärke pro App
+- Mikrofon inklusive „sprechen, solange gedrückt“
+- Gerätewechsel mit fehlenden Geräten
+- Kurznamen der Geräte
+- Tastenbilder
+
+## Lizenz
+
+[MIT](LICENSE), © 2026 bullworks-at.
