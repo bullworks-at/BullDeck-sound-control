@@ -1,6 +1,6 @@
 {
   "Name": "Sound Control",
-  "Version": "1.0.1.0",
+  "Version": "1.0.2.0",
   "Author": "bullworks-at",
   "URL": "https://github.com/bullworks-at/BullDeck-sound-control",
   "Description": "Lautstärke, Lautstärke pro App, Mikrofon stumm und Ausgabegerät wechseln – mit Anzeige des aktuellen Zustands auf der Taste.",

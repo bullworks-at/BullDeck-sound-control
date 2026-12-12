@@ -82,4 +82,4 @@ Die Tests arbeiten mit nachgebautem Windows-Audio, brauchen also keine Soundkart
 
 ## Lizenz
 
-[MIT](LICENSE), © 2026 bullworks-at.
+PolyForm Strict 1.0.0 – siehe [LICENSE](LICENSE), © 2026 bullworks-at. Nutzung für nicht-kommerzielle Zwecke erlaubt; Verändern und Weitergeben nicht.

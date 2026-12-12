@@ -65,4 +65,4 @@ The tests use simulated Windows audio and don't need a sound card.
 
 ## License
 
-[MIT](LICENSE), © 2026 bullworks-at.
+PolyForm Strict 1.0.0 – see [LICENSE](LICENSE), © 2026 bullworks-at. Noncommercial use is permitted; modifying and redistributing are not.
