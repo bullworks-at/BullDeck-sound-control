@@ -1,6 +1,6 @@
 # Sound Control (BullDeck-Plugin)
 
-Ton von Windows steuern. Kennung `com.github.bullworks-at.soundcontrol`. Allgemeine Regeln: siehe `..\CLAUDE.md`.
+Ton von Windows steuern. Kennung `com.github.bullworks-at.soundcontrol`. Allgemeine Regeln: siehe `..\..\CLAUDE.md`.
 
 ## Aktionen
 

@@ -7,7 +7,7 @@
     <AssemblyName>SoundControl</AssemblyName>
     <RootNamespace>SoundControl</RootNamespace>
     <StartupObject>SoundControl.SoundControlPlugin</StartupObject>
-    <Version>1.0.0</Version>
+    <Version>1.0.1</Version>
     <InvariantGlobalization>true</InvariantGlobalization>
     <RollForward>Major</RollForward>
     <RuntimeIdentifier Condition="'$(Configuration)' == 'Release'">win-x64</RuntimeIdentifier>
