@@ -14,3 +14,4 @@ Ton von Windows steuern. Kennung `com.github.bullworks-at.soundcontrol`. Allgeme
 - `src/SoundController.cs` – Logik und was jede Taste zeigt (`KeyView`); `src/KeyImages.cs` – SVG-Tastenbilder und Symbole; `src/SoundControlPlugin.cs` – Protokoll, Abgleich alle 0,5 s.
 - Tests: `tests/SoundControl.Tests` (`test.bat`), mit `FakeAudio`.
 - Diagnose: `SoundControl.exe list`. Protokoll: `%LOCALAPPDATA%\bullworks-at\SoundControl\sound-control.log`.
+- Hochladen und Release: `push.bat` (dieselbe Datei in allen BullDeck-Repos; Beschreibung in `bulldeck\CLAUDE.md`).

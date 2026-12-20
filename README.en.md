@@ -48,11 +48,10 @@ With no app selected, the keys control the master volume and the whole microphon
 
 ## Install
 
-Download `SoundControl-<version>.streamDeckPlugin` from the [releases](https://github.com/bullworks-at/BullDeck-sound-control/releases) and drop it onto the BullDeck window. With the Stream Deck app installed, double-clicking the file also works.
+- **With the BullDeck setup:** run [BullDeck-Setup.exe](https://github.com/bullworks-at/bulldeck/releases/latest/download/BullDeck-Setup.exe) and tick "Sound Control" in the plugin list. If BullDeck is already installed, just run the setup again; it also updates the plugins.
+- **By hand:** download `SoundControl-<version>.streamDeckPlugin` from the [releases](https://github.com/bullworks-at/BullDeck-sound-control/releases) and drop it onto the BullDeck window. With the Stream Deck app installed, double-click it.
 
-If this repository sits next to BullDeck (`..\BullDeck-sound-control`), BullDeck's `build.bat` builds it too.
-
-Requirements: Windows 10/11, .NET 10 Runtime or newer.
+Requirements: Windows 10/11, .NET 10 runtime or newer (included by the BullDeck setup).
 
 ## Build and test
 
@@ -61,7 +60,18 @@ dotnet publish SoundControl.csproj -c Release -o out/com.github.bullworks-at.sou
 dotnet test tests/SoundControl.Tests/SoundControl.Tests.csproj
 ```
 
-The tests use simulated Windows audio and don't need a sound card.
+- `pack.ps1` builds and packs the plugin as a `.streamDeckPlugin`, `test.bat` runs the tests.
+- If this repository sits next to BullDeck (`..\BullDeck-sound-control`), BullDeck's `build.bat` builds the plugin as well.
+- `push.bat` uploads changes, optionally bumps the version and then offers to publish a release. For every published release GitHub runs the tests and attaches the package.
+
+The tests use simulated Windows audio and don't need a sound card. They check:
+- volume up/down in steps
+- mute and fixed value
+- per-app volume
+- microphone including push to talk
+- device switching with missing devices
+- short device names
+- key images
 
 ## License
 

@@ -56,11 +56,10 @@ Ist keine App gewählt, wirken die Tasten wie gewohnt auf die Gesamtlautstärke 
 
 ## Installieren
 
-`SoundControl-<version>.streamDeckPlugin` unter [Releases](https://github.com/bullworks-at/BullDeck-sound-control/releases) herunterladen und ins BullDeck-Fenster ziehen. Bei installierter Stream-Deck-App genügt ein Doppelklick.
+- **Mit dem BullDeck-Setup:** [BullDeck-Setup.exe](https://github.com/bullworks-at/bulldeck/releases/latest/download/BullDeck-Setup.exe) ausführen und „Sound Control“ in der Plugin-Liste anhaken. Ist BullDeck schon installiert, das Setup einfach nochmal ausführen; das bringt auch die Plugins auf den neuesten Stand.
+- **Von Hand:** `SoundControl-<version>.streamDeckPlugin` unter [Releases](https://github.com/bullworks-at/BullDeck-sound-control/releases) herunterladen und ins BullDeck-Fenster ziehen. Bei installierter Stream-Deck-App genügt ein Doppelklick.
 
-Liegt dieses Repository neben BullDeck (`..\BullDeck-sound-control`), baut `build.bat` von BullDeck das Plugin gleich mit.
-
-Voraussetzungen: Windows 10/11, .NET 10 Runtime oder neuer.
+Voraussetzungen: Windows 10/11, .NET 10 Runtime oder neuer (bringt das BullDeck-Setup mit).
 
 ## Bauen und testen
 
@@ -69,7 +68,9 @@ dotnet publish SoundControl.csproj -c Release -o out/com.github.bullworks-at.sou
 dotnet test tests/SoundControl.Tests/SoundControl.Tests.csproj
 ```
 
-`pack.ps1` baut und verpackt das Plugin als `.streamDeckPlugin`, `test.bat` führt die Tests aus.
+- `pack.ps1` baut und verpackt das Plugin als `.streamDeckPlugin`, `test.bat` führt die Tests aus.
+- Liegt dieses Repository neben BullDeck (`..\BullDeck-sound-control`), baut `build.bat` von BullDeck das Plugin gleich mit.
+- `push.bat` lädt Änderungen hoch, erhöht auf Wunsch die Version und bietet danach an, ein Release zu veröffentlichen. Für jedes veröffentlichte Release laufen auf GitHub die Tests, und das Paket wird angehängt.
 
 Die Tests arbeiten mit nachgebautem Windows-Audio, brauchen also keine Soundkarte. Sie prüfen:
 - Lauter/Leiser mit Schritten
