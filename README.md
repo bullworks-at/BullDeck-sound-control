@@ -6,11 +6,11 @@ Ein Plugin im **Stream-Deck-Plugin-Format** für [BullDeck](https://github.com/b
 
 | Aktion | Was sie macht | Was die Taste zeigt |
 |---|---|---|
-| **Lautstärke** | Gesamtlautstärke lauter, leiser, stumm an/aus oder auf einen festen Wert | Pegel in % mit Balken bzw. „Stumm“ mit durchgestrichenem Lautsprecher |
+| **Lautstärke** | Gesamtlautstärke lauter, leiser, stumm an/aus oder auf einen festen Wert | Pegel in % mit Balken bzw. „Stumm“ mit durchgestrichenem Lautsprecher; bei *stumm an/aus* nur das Symbol (und „Stumm“), ohne % und Balken |
 | **Lautstärke einer App** | dasselbe für ein einzelnes Programm, z. B. Spotify, Teams oder einen Browser | Name der App und ihren Pegel; „aus“, wenn sie gerade nicht läuft |
-| **Mikrofon** | stumm an/aus, stumm schalten, einschalten oder *sprechen, solange gedrückt* | „An“ auf rotem Hintergrund oder „Stumm“ |
+| **Mikrofon** | stumm an/aus, stumm schalten, einschalten oder *sprechen, solange gedrückt* | „An“ auf rotem Hintergrund, wenn ein Programm das Mikrofon gerade benutzt (z. B. Teams im Anruf); „Aus“ ohne Hintergrund, wenn es keines benutzt; „Stumm“ auf grünem Hintergrund |
 | **Ausgabegerät** | zum nächsten Gerät wechseln (z. B. Lautsprecher ↔ Headset) oder ein bestimmtes Gerät einstellen | Symbol (wählbar) und das Gerät bzw. der Anzeigetext |
-| **App auswählen** | wählt eine App, auf die dann die Lautstärke- und Mikrofon-Tasten wirken (siehe unten) | Name und Pegel der App; grün, wenn sie gewählt ist |
+| **App auswählen** | wählt eine App, auf die dann die Lautstärke- und Mikrofon-Tasten wirken (siehe unten) | Name und Pegel der App; dicker grauer Rand, wenn sie gewählt ist |
 
 Hält man eine Taste für Lauter oder Leiser gedrückt, wird der Schritt wiederholt. Die Schrittweite ist einstellbar, Standard ist 5 %. Die Werte werden an den Schritten ausgerichtet: aus 47 % wird mit +5 % → 50 %.
 
@@ -20,9 +20,9 @@ Da es das übliche Stream-Deck-Plugin-Protokoll verwendet, sollte es auch in Ope
 
 Für jede App, die du regeln willst, legst du eine Taste **App auswählen** an, z. B. für Spotify, Teams und Discord.
 
-- **Drücken** wählt die App: Die Taste wird grün, alle anderen App-Tasten sind abgewählt.
+- **Drücken** wählt die App: Die Taste bekommt einen dicken grauen Rand, alle anderen App-Tasten sind abgewählt.
 - **Eine andere App-Taste drücken** wählt um.
-- **Die grüne Taste nochmal drücken** wählt ab.
+- **Die gewählte Taste nochmal drücken** wählt ab.
 
 Solange eine App gewählt ist, gilt:
 
@@ -36,7 +36,8 @@ Ist keine App gewählt, wirken die Tasten wie gewohnt auf die Gesamtlautstärke 
 - **Lautstärke einer App:** Die Liste zeigt die Programme, die gerade Ton ausgeben. Ein anderes Programm lässt sich über seinen Prozessnamen eintragen, z. B. `spotify` (ohne `.exe`). Hat ein Programm mehrere Audiositzungen, wie Browser, werden alle zusammen gesteuert.
 - **Mikrofon „Standard“:** schaltet das Standard- und das Kommunikationsmikrofon von Windows. Damit sind auch Teams, Zoom & Co. stumm, selbst wenn sie ein anderes Gerät verwenden. Alternativ ein bestimmtes Mikrofon wählen.
 - **Ausgabegerät wechseln:** Angehakte Geräte werden der Reihe nach durchgeschaltet; ist nichts angehakt, alle. Nicht angeschlossene Geräte werden übersprungen. Das gewählte Gerät wird für alle Zwecke eingestellt (Wiedergabe, Multimedia, Kommunikation). Auf der Taste steht das hinterlegte bzw. aktive Gerät, mit Anzeigetext dieser. Symbol wählbar: Kopfhörer, Headset, Lautsprecherboxen, Bluetooth, Stereoanlage, Amazon Echo, Google Nest oder automatisch nach dem Gerätenamen.
-- **Beschriftung oben:** ersetzt den Text oben auf der Taste, z. B. „Musik“ statt „Spotify“.
+- **Eigener Text:** Die Tasten zeigen oben keine Beschriftung, nur Symbol und Wert. Bei *Ausgabegerät* und *App auswählen* ersetzt der Anzeigetext in BullDeck den Namen, z. B. „Musik“ statt „Spotify“.
+- **Ausgabegerät (festes Gerät):** Die Taste des gerade aktiven Geräts hat einen dicken grauen Rand.
 
 ## Technik
 
@@ -56,11 +57,10 @@ Ist keine App gewählt, wirken die Tasten wie gewohnt auf die Gesamtlautstärke 
 
 ## Installieren
 
-`SoundControl-<version>.streamDeckPlugin` unter [Releases](https://github.com/bullworks-at/BullDeck-sound-control/releases) herunterladen und ins BullDeck-Fenster ziehen. Bei installierter Stream-Deck-App genügt ein Doppelklick.
+- **Mit dem BullDeck-Setup:** [BullDeck-Setup.exe](https://github.com/bullworks-at/bulldeck/releases/latest/download/BullDeck-Setup.exe) ausführen und „Sound Control“ in der Plugin-Liste anhaken. Ist BullDeck schon installiert, das Setup einfach nochmal ausführen; das bringt auch die Plugins auf den neuesten Stand.
+- **Von Hand:** `SoundControl-<version>.streamDeckPlugin` unter [Releases](https://github.com/bullworks-at/BullDeck-sound-control/releases) herunterladen und ins BullDeck-Fenster ziehen. Bei installierter Stream-Deck-App genügt ein Doppelklick.
 
-Liegt dieses Repository neben BullDeck (`..\BullDeck-sound-control`), baut `build.bat` von BullDeck das Plugin gleich mit.
-
-Voraussetzungen: Windows 10/11, .NET 10 Runtime oder neuer.
+Voraussetzungen: Windows 10/11, .NET 10 Runtime oder neuer (bringt das BullDeck-Setup mit).
 
 ## Bauen und testen
 
@@ -69,7 +69,9 @@ dotnet publish SoundControl.csproj -c Release -o out/com.github.bullworks-at.sou
 dotnet test tests/SoundControl.Tests/SoundControl.Tests.csproj
 ```
 
-`pack.ps1` baut und verpackt das Plugin als `.streamDeckPlugin`, `test.bat` führt die Tests aus.
+- `pack.ps1` baut und verpackt das Plugin als `.streamDeckPlugin`, `test.bat` führt die Tests aus.
+- Liegt dieses Repository neben BullDeck (`..\BullDeck-sound-control`), baut `build.bat` von BullDeck das Plugin gleich mit.
+- Für jedes veröffentlichte Release laufen auf GitHub die Tests, und das Paket wird angehängt.
 
 Die Tests arbeiten mit nachgebautem Windows-Audio, brauchen also keine Soundkarte. Sie prüfen:
 - Lauter/Leiser mit Schritten

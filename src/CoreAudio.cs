@@ -165,6 +165,34 @@ public sealed class CoreAudio : IAudioSystem
         return r;
     }
 
+    /// <summary>
+    /// Datenschutz-Protokoll von Windows: unter …\CapabilityAccessManager\ConsentStore\microphone steht je Programm
+    /// LastUsedTimeStart/LastUsedTimeStop; Stop = 0 heißt „benutzt das Mikrofon gerade“. Nur lesen.
+    /// </summary>
+    public bool MicInUse()
+    {
+        if (!OperatingSystem.IsWindows()) return false;
+        try
+        {
+            using var root = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\microphone");
+            return root != null && InUse(root);
+        }
+        catch (Exception e) { Log.Debug("Mikrofon-Nutzung nicht lesbar: " + e.Message); return false; }
+
+        static bool InUse(Microsoft.Win32.RegistryKey key)
+        {
+            foreach (var name in key.GetSubKeyNames())
+            {
+                using var sub = key.OpenSubKey(name);
+                if (sub == null) continue;
+                if (sub.GetValue("LastUsedTimeStart") is long start && start != 0 && sub.GetValue("LastUsedTimeStop") is long stop && stop == 0) return true;
+                // Desktop-Programme (z. B. das neue Teams als .exe) liegen eine Ebene tiefer unter „NonPackaged“
+                if (name == "NonPackaged" && InUse(sub)) return true;
+            }
+            return false;
+        }
+    }
+
     public IReadOnlyList<AudioApp> Apps(Flow flow = Flow.Output) =>
         Sessions(flow).GroupBy(s => s.App).Select(g =>
         {

@@ -3,21 +3,21 @@
 <head>
 <meta charset="utf-8">
 <style>
-  body { margin: 0; padding: 14px 16px; background: #2D2D2D; color: #E6E6E6; font: 13px/1.45 "Segoe UI Variable Text", "Segoe UI", sans-serif; }
+  body { margin: 0; padding: 14px 22px; background: transparent; color: #1D2025; font: 14px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
   .f { margin-bottom: 12px; }
-  label.l { display: block; margin-bottom: 4px; color: #C8C8C8; }
-  select, input[type=text], input[type=number] { width: 100%; box-sizing: border-box; padding: 6px 8px; border: 1px solid #4A4A4A; border-radius: 5px; background: #3D3D3D; color: #F0F0F0; font: inherit; }
+  label.l { display: block; margin-bottom: 5px; color: #1D2025; font-weight: 600; font-size: 14px; }
+  select, input[type=text], input[type=number] { width: 100%; box-sizing: border-box; padding: 6px 8px; border: 1px solid #CDD1D7; border-radius: 6px; background: #fff; color: #1D2025; font: inherit; }
   input[type=range] { width: 100%; accent-color: #56B4E9; }
-  .help { color: #9A9A9A; font-size: 12px; margin-top: 4px; }
+  .help { color: #5C6470; font-size: 14px; margin-top: 4px; }
   .row { display: flex; gap: 8px; align-items: center; }
   .row > * { flex: 1; }
   .row > .fixed { flex: none; }
-  button.btn { padding: 6px 12px; border: 1px solid #4A4A4A; border-radius: 5px; background: #3D3D3D; color: #F0F0F0; font: inherit; cursor: pointer; }
-  button.btn:hover { border-color: #888; }
-  .checks { border: 1px solid #4A4A4A; border-radius: 5px; background: #262626; padding: 6px 8px; max-height: 180px; overflow: auto; }
+  button.btn { padding: 6px 12px; border: 1px solid #CDD1D7; border-radius: 6px; background: #fff; color: #1D2025; font: inherit; cursor: pointer; }
+  button.btn:hover { border-color: #AEB4BC; }
+  .checks { border: 1px solid #CDD1D7; border-radius: 6px; background: #fff; padding: 6px 8px; max-height: 180px; overflow: auto; }
   .checks label { display: flex; gap: 8px; align-items: center; padding: 3px 0; }
   input[type=checkbox] { accent-color: #56B4E9; }
-  .warn { color: #F2C14E; }
+  .warn { color: #9A5B00; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -25,7 +25,16 @@
 
 <!-- Lautstärke / Lautstärke einer App -->
 <div class="f" data-for="appselect">
-  <div class="help" style="margin-top: 0">Drücken wählt diese App: die Taste wird grün, und die Tasten für Lauter, Leiser, Stumm und Mikrofon wirken nur noch auf diese App. Eine andere App-Taste wählt um, nochmal drücken wählt ab – dann gilt wieder die Gesamtlautstärke.</div>
+  <div class="help" style="margin-top: 0">Drücken wählt diese App: die Taste bekommt einen dicken grauen Rand, und die Tasten für Lauter, Leiser, Stumm und Mikrofon wirken nur noch auf diese App. Eine andere App-Taste wählt um, nochmal drücken wählt ab – dann gilt wieder die Gesamtlautstärke.</div>
+</div>
+<div class="f" data-for="volume appvolume">
+  <label class="l" for="levelMode">Beim Drücken</label>
+  <select id="levelMode">
+    <option value="up">Lauter</option>
+    <option value="down">Leiser</option>
+    <option value="mute">Stumm an/aus</option>
+    <option value="set">Auf festen Wert setzen</option>
+  </select>
 </div>
 <div class="f" data-for="appvolume appselect">
   <label class="l" for="app">Anwendung</label>
@@ -35,16 +44,6 @@
   </div>
   <input type="text" id="appOther" placeholder="Programmname, z. B. spotify" style="margin-top: 6px" hidden>
   <div class="help">Die Liste zeigt Programme, die gerade Ton ausgeben. Läuft das Programm nicht, zeigt die Taste „aus“.</div>
-</div>
-
-<div class="f" data-for="volume appvolume">
-  <label class="l" for="levelMode">Beim Drücken</label>
-  <select id="levelMode">
-    <option value="up">Lauter</option>
-    <option value="down">Leiser</option>
-    <option value="mute">Stumm an/aus</option>
-    <option value="set">Auf festen Wert setzen</option>
-  </select>
 </div>
 <div class="f" data-for="volume appvolume" data-mode="up down">
   <label class="l" for="step">Schrittweite</label>
@@ -110,10 +109,6 @@
   <div class="help">Nichts angehakt = alle Geräte. Nicht angeschlossene Geräte werden übersprungen.</div>
 </div>
 
-<div class="f">
-  <label class="l" for="label">Beschriftung oben (optional)</label>
-  <input type="text" id="label" placeholder="z. B. Musik">
-</div>
 <div class="help warn" id="error" hidden></div>
 
 <script>
@@ -149,7 +144,6 @@ function fill() {
   $("step").value = settings.step ?? 5;
   $("value").value = settings.value ?? 50;
   $("valueText").textContent = $("value").value + " %";
-  $("label").value = settings.label || "";
   $("outIcon").value = settings.icon || "";
 
   // Apps
@@ -194,7 +188,6 @@ $("micMode").onchange = e => { settings.mode = e.target.value; save(); show(); }
 $("outMode").onchange = e => { settings.mode = e.target.value; save(); show(); };
 $("step").oninput = e => { const n = parseInt(e.target.value, 10); if (n >= 1 && n <= 50) { settings.step = n; save(); } };
 $("value").oninput = e => { settings.value = parseInt(e.target.value, 10); $("valueText").textContent = e.target.value + " %"; save(); };
-$("label").oninput = e => { settings.label = e.target.value; save(); };
 $("app").onchange = e => {
   if (e.target.value === "__other") { $("appOther").hidden = false; $("appOther").focus(); return; }
   $("appOther").hidden = true;

@@ -83,6 +83,21 @@ public class ControllerTests
     }
 
     [Fact]
+    public void Mic_shows_off_when_no_program_uses_it()
+    {
+        var a = new FakeAudio().In("i1", "Mikrofon", true);
+        var c = new SoundController(a);
+        a.MicBusy = false;
+        var v = c.View(SoundAction.Mic, S("{}"));
+        Assert.Equal("Aus", v.Value);
+        Assert.False(v.Active);   // kein roter Hintergrund
+        a.MicBusy = true;
+        v = c.View(SoundAction.Mic, S("{}"));
+        Assert.Equal("An", v.Value);
+        Assert.True(v.Active);
+    }
+
+    [Fact]
     public void Mic_without_device_fails()
     {
         var c = new SoundController(new FakeAudio());

@@ -34,6 +34,11 @@ public interface IAudioSystem
     bool SetAppVolume(string app, float value, Flow flow = Flow.Output);
     bool SetAppMute(string app, bool mute, Flow flow = Flow.Output);
 
+    /// <summary>
+    /// Benutzt gerade irgendein Programm ein Mikrofon? (Gleiche Quelle wie das Mikrofon-Symbol von Windows im Infobereich.)
+    /// </summary>
+    bool MicInUse();
+
     /// <summary>Standardgerät für alle Zwecke (Konsole, Multimedia, Kommunikation) setzen.</summary>
     void SetDefault(string deviceId);
 }

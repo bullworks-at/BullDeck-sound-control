@@ -26,6 +26,10 @@ public sealed class FakeAudio : IAudioSystem
     public void SetVolume(float v, Flow flow, string? id = null) { if (D(flow, id) is { } d) d.Volume = v; Calls.Add($"vol {flow} {v:0.00}"); }
     public bool GetMute(Flow flow, string? id = null) => D(flow, id)?.Muted ?? false;
     public void SetMute(bool m, Flow flow, string? id = null) { if (D(flow, id) is { } d) d.Muted = m; Calls.Add($"mute {flow} {m}"); }
+    /// <summary>Benutzt ein Programm das Mikrofon? (Standard: ja)</summary>
+    public bool MicBusy = true;
+    public bool MicInUse() => MicBusy;
+
     public IReadOnlyList<AudioApp> Apps(Flow flow = Flow.Output) => L(flow).Values.ToList();
     public bool SetAppVolume(string app, float v, Flow flow = Flow.Output)
     {

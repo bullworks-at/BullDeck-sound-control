@@ -8,10 +8,13 @@ namespace SoundControl;
 public static class KeyImages
 {
     const string Fg = "#FFFFFF", Muted = "#9AA0A8", Accent = "#56B4E9", Track = "#34373D";
-    /// <summary>Gewählte App: grüner Hintergrund mit passenden Farben für Text und Balken.</summary>
-    const string Green = "#1E8E3E", GreenMuted = "#CDEBD6", GreenTrack = "#14692D";
+    // Ausgewählt (App-Taste) bzw. aktives Ausgabegerät: dicker grauer Rand statt grünem Hintergrund
+    const string SelFrame = "#5A5A5A";
+    const float SelWidth = 8;
     /// <summary>Mikrofon an: roter Hintergrund.</summary>
     const string Live = "#C62828", LiveMuted = "#FFD9D9";
+    /// <summary>Mikrofon stumm: grüner Hintergrund (sicher, man ist nicht zu hören).</summary>
+    const string Safe = "#1E8E3E", SafeMuted = "#CDEBD6";
 
     /// <summary>Symbole im 24er-Raster (Linien, 2 px).</summary>
     static string Icon(string name, string color) => name switch
@@ -37,28 +40,33 @@ public static class KeyImages
     public static string Svg(KeyView v)
     {
         bool sel = v.Selected;
-        // Mikrofon an: roter Hintergrund (Achtung, man ist zu hören). Stumm (Ton oder Mikrofon): Symbol und Text
-        // in derselben Farbe wie bei den anderen Tasten – das durchgestrichene Symbol und „Stumm“ zeigen es an.
+        // Mikrofon an: roter Hintergrund (Achtung, man ist zu hören); Mikrofon stumm: grüner Hintergrund.
+        // Ton stumm (Lautstärke-Tasten): kein Hintergrund, nur durchgestrichenes Symbol und „Stumm“.
         bool micLive = v.Action == SoundAction.Mic && v.Active && !v.Muted;
-        string muted = sel ? GreenMuted : micLive ? LiveMuted : Muted;
-        string iconColor = !v.Active ? muted : v.Current ? Accent : Fg;
+        bool micMuted = v.Action == SoundAction.Mic && v.Active && v.Muted;
+        string muted = micLive ? LiveMuted : micMuted ? SafeMuted : Muted;
+        // Ausgabegerät-Taste mit dem aktuell gewählten Gerät: dicker grauer Rand
+        bool currentOut = v.Action == SoundAction.Output && v.Current;
+        string iconColor = !v.Active ? muted : currentOut ? Fg : v.Current ? Accent : Fg;
         var sb = new StringBuilder();
         sb.Append("<svg xmlns='http://www.w3.org/2000/svg' width='144' height='144' viewBox='0 0 144 144'>");
-        // Hintergrund nur bei gewählter App (grün); sonst durchsichtig, damit die in BullDeck eingestellte Farbe sichtbar ist
-        if (sel) sb.Append("<rect width='144' height='144' fill='").Append(Green).Append("'/>");
-        else if (micLive) sb.Append("<rect width='144' height='144' fill='").Append(Live).Append("'/>");
+        // Hintergrund nur beim Mikrofon (rot = an, grün = stumm); sonst durchsichtig, damit die in BullDeck eingestellte Farbe sichtbar ist
+        if (micLive) sb.Append("<rect width='144' height='144' fill='").Append(Live).Append("'/>");
+        else if (micMuted) sb.Append("<rect width='144' height='144' fill='").Append(Safe).Append("'/>");
         if (v.Action == SoundAction.Output)
         {
             // Ausgabegerät: Symbol oben, darunter groß das Gerät bzw. der Anzeigetext, ggf. ein Hinweis
-            sb.Append("<g transform='translate(45.6 10) scale(2.2)'>").Append(Icon(v.Icon, iconColor)).Append("</g>");
+            sb.Append("<g transform='translate(45.6 20) scale(2.2)'>").Append(Icon(v.Icon, iconColor)).Append("</g>");
             var lines = Wrap(v.Caption, 12);
             int longest = lines.Max(l => l.Length);
-            float size = longest <= 7 ? 24 : longest <= 9 ? 21 : 18;
+            // gleiche Schriftgröße wie die Prozentzahl der Lautstärke-Taste
+            float size = longest <= 6 ? 30 : longest <= 9 ? 24 : 20;
             bool note = v.Value.Length > 0;
-            float y = lines.Count == 1 ? (note ? 92 : 100) : (note ? 84 : 90);
+            // eine Zeile: auf derselben Höhe wie die Prozentzahl der Lautstärke-Taste
+            float y = lines.Count == 1 ? 112 : (note ? 84 : 90);
             foreach (var l in lines) { sb.Append(Text(l, 72, y, size, Fg, "700")); y += size * 1.12f; }
             if (note) sb.Append(Text(Fit(v.Value, 14), 72, 134, 16, !v.Active ? muted : Fg, "600"));
-            if (v.Current) sb.Append("<rect x='40' y='128' width='64' height='6' rx='3' fill='").Append(Accent).Append("'/>");
+            if (currentOut) sb.Append(Frame());
             sb.Append("</svg>");
             return sb.ToString();
         }
@@ -78,27 +86,38 @@ public static class KeyImages
         }
         else
         {
-            // Beschriftung oben
-            sb.Append(Text(Fit(v.Caption, 14), 72, 25, 19, sel ? Fg : micLive ? LiveMuted : Muted, "600"));
-            // Symbol
-            sb.Append("<g transform='translate(45.6 31) scale(2.2)'>").Append(Icon(v.Icon, iconColor)).Append("</g>");
+            // Keine Beschriftung oben. Symbol – ohne Wert und Pegel (z. B. „Stumm an/aus“) groß und mittig
+            // wie die Emojis von Teams Control (98 px), sonst oben über dem Wert
+            if (v.Value.Length == 0 && v.Level == null)
+                sb.Append("<g transform='translate(23 23) scale(4.0833)'>").Append(Icon(v.Icon, iconColor)).Append("</g>");
+            else
+                sb.Append("<g transform='translate(45.6 20) scale(2.2)'>").Append(Icon(v.Icon, iconColor)).Append("</g>");
         }
         // Wert
         if (v.Value.Length > 0)
         {
             var value = Fit(v.Value, 11);
             float size = value.Length <= 6 ? 30 : value.Length <= 9 ? 24 : 20;
-            sb.Append(Text(value, 72, v.Level.HasValue ? 112 : 120, size, !v.Active ? muted : Fg, "700"));
+            // immer dieselbe Höhe (z. B. Mikrofon „An“/„Stumm“ wie die Prozentzahl der Lautstärke)
+            sb.Append(Text(value, 72, 112, size, !v.Active ? muted : Fg, "700"));
         }
         // Pegel
         if (v.Level is { } lv)
         {
             float w = 112 * Math.Clamp(lv, 0, 1);
-            sb.Append("<rect x='16' y='124' width='112' height='7' rx='3.5' fill='").Append(sel ? GreenTrack : Track).Append("'/>");
-            if (w > 0.5f) sb.Append("<rect x='16' y='124' width='").Append(F(Math.Max(w, 7))).Append("' height='7' rx='3.5' fill='").Append(v.Muted ? muted : sel ? Fg : Accent).Append("'/>");
+            sb.Append("<rect x='16' y='124' width='112' height='7' rx='3.5' fill='").Append(Track).Append("'/>");
+            if (w > 0.5f) sb.Append("<rect x='16' y='124' width='").Append(F(Math.Max(w, 7))).Append("' height='7' rx='3.5' fill='").Append(v.Muted ? muted : Accent).Append("'/>");
         }
+        if (sel || currentOut) sb.Append(Frame());
         sb.Append("</svg>");
         return sb.ToString();
+    }
+
+    /// <summary>Rand innen an der abgerundeten Tastenkante (BullDeck rundet mit 15 % der Kantenlänge).</summary>
+    static string Frame()
+    {
+        float i = SelWidth / 2, r = 144 * 0.15f - i;
+        return $"<rect x='{F(i)}' y='{F(i)}' width='{F(144 - SelWidth)}' height='{F(144 - SelWidth)}' rx='{F(r)}' fill='none' stroke='{SelFrame}' stroke-width='{F(SelWidth)}'/>";
     }
 
     public static string DataUrl(KeyView v) => "data:image/svg+xml;base64," + Convert.ToBase64String(Encoding.UTF8.GetBytes(Svg(v)));

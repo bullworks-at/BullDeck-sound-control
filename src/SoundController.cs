@@ -32,7 +32,7 @@ public sealed record ActionSettings(
     }
 }
 
-/// <summary>Was eine Taste anzeigt. <paramref name="Selected"/> = grüner Hintergrund (gewählte App).</summary>
+/// <summary>Was eine Taste anzeigt. <paramref name="Selected"/> = dicker grauer Rand (gewählte App).</summary>
 public sealed record KeyView(SoundAction Action, string Icon, string Caption, string Value, float? Level, bool Muted, bool Active, bool Selected = false)
 {
     /// <summary>Ausgabegerät-Taste mit festem Gerät: dieses Gerät ist gerade aktiv (blaues Symbol, Balken unten).</summary>
@@ -163,6 +163,10 @@ public sealed class SoundController(IAudioSystem audio)
         else audio.SetMute(true, Flow.Input, DeviceOrNull(s.Device, Flow.Input));
     }
 
+    /// <summary>Modus „Stumm an/aus“: nur Symbol (und „Stumm“), ohne Prozent und Balken.</summary>
+    static KeyView OnlyIcon(ActionSettings s, KeyView v) =>
+        s.Mode == "mute" ? v with { Value = v.Muted ? "Stumm" : "", Level = null } : v;
+
     bool Level(ActionSettings s, Func<float> get, Func<bool> muted, Action<float> set, Action<bool> mute)
     {
         switch (s.Mode)
@@ -233,7 +237,7 @@ public sealed class SoundController(IAudioSystem audio)
                 var app = Find(ActiveApp);
                 var name = AppName(ActiveApp);   // immer die gewählte App zeigen, damit klar ist, was die Taste regelt
                 if (app == null) return new(a, LevelIcon(s, "speaker"), name, "aus", null, false, false);
-                return new(a, app.Muted ? "speaker-off" : LevelIcon(s, "speaker"), name, app.Muted ? "Stumm" : $"{Pct(app.Volume)} %", app.Volume, app.Muted, true);
+                return OnlyIcon(s, new(a, app.Muted ? "speaker-off" : LevelIcon(s, "speaker"), name, app.Muted ? "Stumm" : $"{Pct(app.Volume)} %", app.Volume, app.Muted, true));
             }
 
             case SoundAction.Mic when ActiveApp != null:
@@ -249,7 +253,7 @@ public sealed class SoundController(IAudioSystem audio)
                 if (audio.Default(Flow.Output) == null) return new(a, "speaker", Caption(s, "Lautstärke"), "kein Gerät", null, false, false);
                 var m = audio.GetMute(Flow.Output);
                 var v = audio.GetVolume(Flow.Output);
-                return new(a, m ? "speaker-off" : LevelIcon(s, "speaker"), Caption(s, "Lautstärke"), m ? "Stumm" : $"{Pct(v)} %", v, m, true);
+                return OnlyIcon(s, new(a, m ? "speaker-off" : LevelIcon(s, "speaker"), Caption(s, "Lautstärke"), m ? "Stumm" : $"{Pct(v)} %", v, m, true));
             }
             case SoundAction.AppVolume:
             {
@@ -257,23 +261,29 @@ public sealed class SoundController(IAudioSystem audio)
                 var app = Find(s.App);
                 var name = Caption(s, app?.Name ?? Capitalize(NormalizeApp(s.App)));
                 if (app == null) return new(a, LevelIcon(s, "mixer"), name, "aus", null, false, false);
-                return new(a, app.Muted ? "speaker-off" : LevelIcon(s, "mixer"), name, app.Muted ? "Stumm" : $"{Pct(app.Volume)} %", app.Volume, app.Muted, true);
+                return OnlyIcon(s, new(a, app.Muted ? "speaker-off" : LevelIcon(s, "mixer"), name, app.Muted ? "Stumm" : $"{Pct(app.Volume)} %", app.Volume, app.Muted, true));
             }
             case SoundAction.Mic:
             {
                 var dev = DeviceOrNull(s.Device, Flow.Input);
                 if (dev == null && audio.Default(Flow.Input) == null) return new(a, "mic", Caption(s, "Mikrofon"), "kein Gerät", null, false, false);
                 var m = audio.GetMute(Flow.Input, dev);
-                return new(a, m ? "mic-off" : "mic", Caption(s, "Mikrofon"), m ? "Stumm" : "An", null, m, true);
+                if (m) return new(a, "mic-off", Caption(s, "Mikrofon"), "Stumm", null, true, true);
+                // Nicht stumm: „An“ (rot) nur, wenn ein Programm das Mikrofon gerade benutzt; sonst „Aus“ ohne Hintergrund
+                return audio.MicInUse()
+                    ? new(a, "mic", Caption(s, "Mikrofon"), "An", null, false, true)
+                    : new(a, "mic", Caption(s, "Mikrofon"), "Aus", null, false, false);
             }
             case SoundAction.Output:
             {
                 // Text: Anzeigetext der Taste, sonst Beschriftung aus den Einstellungen, sonst der Name des Geräts
                 var current = audio.Default(Flow.Output);
-                if (s.Mode == "set")
+                // „Wechseln“ mit genau einem angehakten Gerät wirkt wie ein festes Gerät → ebenso anzeigen (grauer Rand, wenn aktiv)
+                var fixedId = s.Mode == "set" ? s.Device : s.Devices.Count == 1 ? s.Devices[0] : null;
+                if (fixedId != null)
                 {
-                    var d = audio.Devices(Flow.Output).FirstOrDefault(x => x.Id == s.Device);
-                    if (d == null) return new(a, OutputIcon(s, ""), Text(s, "Gerät"), string.IsNullOrEmpty(s.Device) ? "wählen" : "fehlt", null, false, false);
+                    var d = audio.Devices(Flow.Output).FirstOrDefault(x => x.Id == fixedId);
+                    if (d == null) return new(a, OutputIcon(s, ""), Text(s, "Gerät"), string.IsNullOrEmpty(fixedId) ? "wählen" : "fehlt", null, false, false);
                     bool on = d.Id == current?.Id;
                     return new(a, OutputIcon(s, d.Name), Text(s, ShortName(d.Name)), "", null, false, on) { Current = on };
                 }
@@ -287,7 +297,8 @@ public sealed class SoundController(IAudioSystem audio)
     /// <summary>Eigenes Symbol für Lauter (+, auch ohne Einstellung – Standard ist Lauter) und Leiser (−), sonst das allgemeine.</summary>
     static string LevelIcon(ActionSettings s, string other) => s.Mode switch { "up" or "" => "speaker-up", "down" => "speaker-down", _ => other };
 
-    static string Caption(ActionSettings s, string def) => s.Label.Length > 0 ? s.Label : def;
+    // Die frühere Einstellung „Beschriftung oben“ gibt es nicht mehr; eigener Text nur über den Anzeigetext in BullDeck
+    static string Caption(ActionSettings s, string def) => def;
 
     /// <summary>Anzeigetext der Taste vor Beschriftung aus den Plugin-Einstellungen vor <paramref name="def"/>.</summary>
     static string Text(ActionSettings s, string def) => s.Title.Trim().Length > 0 ? s.Title.Trim() : Caption(s, def);

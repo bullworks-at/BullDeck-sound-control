@@ -39,13 +39,14 @@ public class KeyImageTests
     }
 
     [Fact]
-    public void Mic_on_has_red_background_and_muted_mic_is_plain()
+    public void Mic_on_is_red_and_muted_mic_is_green()
     {
         var on = KeyImages.Svg(new KeyView(SoundAction.Mic, "mic", "Mikrofon", "An", null, false, true));
         Assert.Contains("<rect width='144' height='144' fill='#C62828'", on);
         var off = KeyImages.Svg(new KeyView(SoundAction.Mic, "mic-off", "Mikrofon", "Stumm", null, true, true));
         Assert.DoesNotContain("#C62828", off);
         Assert.DoesNotContain("#E5484D", off);
+        Assert.Contains("<rect width='144' height='144' fill='#1E8E3E'", off);
         Assert.Contains("fill='#FFFFFF'", off);
     }
 }
