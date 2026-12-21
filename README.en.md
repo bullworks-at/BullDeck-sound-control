@@ -4,6 +4,8 @@
 
 A plugin in the **Stream Deck plugin format** for [BullDeck](https://github.com/bullworks-at/bulldeck) that controls Windows audio. The keys always show the current state, even when you change the volume through Windows, the keyboard or an app.
 
+**Windows only** (10/11).
+
 | Action | What it does | What the key shows |
 |---|---|---|
 | **Volume** | master volume up, down, mute on/off, or a fixed value | level in % with a bar, or "Stumm" (muted) with a crossed-out speaker |

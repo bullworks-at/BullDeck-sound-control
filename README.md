@@ -4,6 +4,8 @@
 
 Ein Plugin im **Stream-Deck-Plugin-Format** für [BullDeck](https://github.com/bullworks-at/bulldeck). Es steuert den Ton von Windows. Die Tasten zeigen dabei immer den aktuellen Zustand, auch wenn du die Lautstärke über Windows, die Tastatur oder eine App änderst.
 
+**Läuft nur unter Windows** (10/11).
+
 | Aktion | Was sie macht | Was die Taste zeigt |
 |---|---|---|
 | **Lautstärke** | Gesamtlautstärke lauter, leiser, stumm an/aus oder auf einen festen Wert | Pegel in % mit Balken bzw. „Stumm“ mit durchgestrichenem Lautsprecher; bei *stumm an/aus* nur das Symbol (und „Stumm“), ohne % und Balken |
