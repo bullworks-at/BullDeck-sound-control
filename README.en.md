@@ -76,6 +76,10 @@ The tests use simulated Windows audio and don't need a sound card. They check:
 - short device names
 - key images
 
+## Privacy
+
+The plugin **collects no data**, contains no statistics or telemetry and **transmits nothing** – neither to me (the developer, bullworks-at) nor to any other web service.
+
 ## License
 
 PolyForm Strict 1.0.0 – see [LICENSE](LICENSE), © 2026 bullworks-at. Noncommercial use is permitted; modifying and redistributing are not.

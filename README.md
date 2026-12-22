@@ -84,6 +84,10 @@ Die Tests arbeiten mit nachgebautem Windows-Audio, brauchen also keine Soundkart
 - Kurznamen der Geräte
 - Tastenbilder
 
+## Datenschutz
+
+Das Plugin **sammelt keine Daten**, enthält keine Statistik oder Telemetrie und **überträgt nichts** – weder an mich (den Entwickler, bullworks-at) noch an irgendeinen anderen Web-Dienst.
+
 ## Lizenz
 
 PolyForm Strict 1.0.0 – siehe [LICENSE](LICENSE), © 2026 bullworks-at. Nutzung für nicht-kommerzielle Zwecke erlaubt; Verändern und Weitergeben nicht.
